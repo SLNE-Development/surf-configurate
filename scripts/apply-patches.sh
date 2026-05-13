@@ -16,6 +16,7 @@ if ! git rev-parse --verify --quiet "$upstreamRef^{commit}" >/dev/null; then
   exit 1
 fi
 
+git checkout --detach "$upstreamRef"
 git branch -f upstream "$upstreamRef"
 
 git checkout -B surf upstream

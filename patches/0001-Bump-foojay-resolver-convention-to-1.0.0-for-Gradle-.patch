@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: twisti <76837088+twisti-dev@users.noreply.github.com>
+Date: Wed, 13 May 2026 11:44:10 +0200
+Subject: [PATCH] Bump foojay-resolver-convention to 1.0.0 for Gradle 9
+ compatibility
+
+
+diff --git a/build-logic/settings.gradle b/build-logic/settings.gradle
+index c535079b133a94bd41d26352f342400c918b24a4..2500fad2a79108252cff2eb9d6317ae61de3fb10 100644
+--- a/build-logic/settings.gradle
++++ b/build-logic/settings.gradle
+@@ -9,7 +9,7 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+ dependencyResolutionManagement {
+diff --git a/settings.gradle b/settings.gradle
+index ff79538f40b266d941950cf36c47cda02dd6d94f..890da0af6d946ebf0425c4eb93f0ee8066891a5c 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -10,7 +10,7 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+ dependencyResolutionManagement {
+diff --git a/vendor/settings.gradle b/vendor/settings.gradle
+index 45490bdbb22661b26ce70f2f38499c4bb45aa533..1f346813afcce7e2254d01200bb37d2915d15dfb 100644
+--- a/vendor/settings.gradle
++++ b/vendor/settings.gradle
+@@ -11,7 +11,7 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.4.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+ 
+-- 
+2.43.0
+
