@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: twisti <76837088+twisti-dev@users.noreply.github.com>
+Date: Wed, 13 May 2026 14:52:52 +0200
+Subject: [PATCH] Bump Gradle to 9.5.0 and foojay-resolver to 1.0.0
+
+
+diff --git a/build-logic/settings.gradle b/build-logic/settings.gradle
+index c535079b133a94bd41d26352f342400c918b24a4..2500fad2a79108252cff2eb9d6317ae61de3fb10 100644
+--- a/build-logic/settings.gradle
++++ b/build-logic/settings.gradle
+@@ -9,7 +9,7 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+ dependencyResolutionManagement {
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index e18bc253b857cc9614e63c8975b677f496755957..1a704683a00238cd4d05f55dd79bdc7614d90f4c 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.12.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.0-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/settings.gradle b/settings.gradle
+index ff79538f40b266d941950cf36c47cda02dd6d94f..890da0af6d946ebf0425c4eb93f0ee8066891a5c 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -10,7 +10,7 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+ dependencyResolutionManagement {
+diff --git a/vendor/settings.gradle b/vendor/settings.gradle
+index 45490bdbb22661b26ce70f2f38499c4bb45aa533..1f346813afcce7e2254d01200bb37d2915d15dfb 100644
+--- a/vendor/settings.gradle
++++ b/vendor/settings.gradle
+@@ -11,7 +11,7 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.4.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+ 
