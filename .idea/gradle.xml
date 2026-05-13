@@ -4,10 +4,70 @@
   <component name="GradleSettings">
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
+        <compositeConfiguration>
+          <compositeBuild compositeDefinitionSource="SCRIPT">
+            <builds>
+              <build path="$PROJECT_DIR$/Configurate/build-logic" name="configurate-build-logic">
+                <projects>
+                  <project path="$PROJECT_DIR$/Configurate/build-logic" />
+                </projects>
+              </build>
+              <build path="$PROJECT_DIR$/Configurate" name="configurate-parent">
+                <projects>
+                  <project path="$PROJECT_DIR$/Configurate" />
+                  <project path="$PROJECT_DIR$/Configurate/bom" />
+                  <project path="$PROJECT_DIR$/Configurate/core" />
+                  <project path="$PROJECT_DIR$/Configurate/examples" />
+                  <project path="$PROJECT_DIR$/Configurate/extra" />
+                  <project path="$PROJECT_DIR$/Configurate/extra/dfu2" />
+                  <project path="$PROJECT_DIR$/Configurate/extra/dfu3" />
+                  <project path="$PROJECT_DIR$/Configurate/extra/dfu4" />
+                  <project path="$PROJECT_DIR$/Configurate/extra/guice" />
+                  <project path="$PROJECT_DIR$/Configurate/extra/kotlin" />
+                  <project path="$PROJECT_DIR$/Configurate/format" />
+                  <project path="$PROJECT_DIR$/Configurate/format/gson" />
+                  <project path="$PROJECT_DIR$/Configurate/format/hocon" />
+                  <project path="$PROJECT_DIR$/Configurate/format/jackson" />
+                  <project path="$PROJECT_DIR$/Configurate/format/xml" />
+                  <project path="$PROJECT_DIR$/Configurate/format/yaml" />
+                  <project path="$PROJECT_DIR$/Configurate/tool" />
+                </projects>
+              </build>
+              <build path="$PROJECT_DIR$/Configurate/vendor" name="configurate-vendor">
+                <projects>
+                  <project path="$PROJECT_DIR$/Configurate/vendor" />
+                  <project path="$PROJECT_DIR$/Configurate/vendor/snakeyaml" />
+                  <project path="$PROJECT_DIR$/Configurate/vendor/typesafe-config/config" />
+                </projects>
+              </build>
+            </builds>
+          </compositeBuild>
+        </compositeConfiguration>
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/Configurate" />
+            <option value="$PROJECT_DIR$/Configurate/bom" />
+            <option value="$PROJECT_DIR$/Configurate/build-logic" />
+            <option value="$PROJECT_DIR$/Configurate/core" />
+            <option value="$PROJECT_DIR$/Configurate/examples" />
+            <option value="$PROJECT_DIR$/Configurate/extra" />
+            <option value="$PROJECT_DIR$/Configurate/extra/dfu2" />
+            <option value="$PROJECT_DIR$/Configurate/extra/dfu3" />
+            <option value="$PROJECT_DIR$/Configurate/extra/dfu4" />
+            <option value="$PROJECT_DIR$/Configurate/extra/guice" />
+            <option value="$PROJECT_DIR$/Configurate/extra/kotlin" />
+            <option value="$PROJECT_DIR$/Configurate/format" />
+            <option value="$PROJECT_DIR$/Configurate/format/gson" />
+            <option value="$PROJECT_DIR$/Configurate/format/hocon" />
+            <option value="$PROJECT_DIR$/Configurate/format/jackson" />
+            <option value="$PROJECT_DIR$/Configurate/format/xml" />
+            <option value="$PROJECT_DIR$/Configurate/format/yaml" />
+            <option value="$PROJECT_DIR$/Configurate/tool" />
+            <option value="$PROJECT_DIR$/Configurate/vendor" />
+            <option value="$PROJECT_DIR$/Configurate/vendor/snakeyaml" />
+            <option value="$PROJECT_DIR$/Configurate/vendor/typesafe-config/config" />
           </set>
         </option>
         <option name="myGradleHome" value="" />
