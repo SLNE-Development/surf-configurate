@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: twisti <76837088+twisti-dev@users.noreply.github.com>
+Date: Wed, 13 May 2026 14:59:38 +0200
+Subject: [PATCH] Bump vendor gradle version to 9.5.0
+
+
+diff --git a/vendor/gradle/wrapper/gradle-wrapper.properties b/vendor/gradle/wrapper/gradle-wrapper.properties
+index 0f80bbf516ce01e19ca7d329ef8997f131030a91..efb903f917387f78466dc097343eacbccb21ffd2 100644
+--- a/vendor/gradle/wrapper/gradle-wrapper.properties
++++ b/vendor/gradle/wrapper/gradle-wrapper.properties
+@@ -1,5 +1,5 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-7.0.2-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.0-bin.zip
+ zipStoreBase=GRADLE_USER_HOME
+ zipStorePath=wrapper/dists
