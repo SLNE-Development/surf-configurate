@@ -3,7 +3,17 @@ plugins {
 }
 
 group = "dev.slne.forks.configurate"
-version = "1.0-SNAPSHOT"
+
+// When triggered by a git tag (e.g. v4.2.0), use the tag as the version.
+// Otherwise, default to a SNAPSHOT version.
+val tagVersion = System.getenv("GITHUB_REF_NAME")
+    ?.takeIf { System.getenv("GITHUB_REF_TYPE") == "tag" }
+    ?.removePrefix("v")
+
+version = tagVersion ?: "4.2.0-SNAPSHOT"
+
+// Expose a 'snapshot' property so the CI workflow can detect snapshot builds.
+extra["snapshot"] = (version as String).endsWith("-SNAPSHOT")
 
 gitPatcher.patchedRepos {
     create("configurate") {
@@ -31,3 +41,15 @@ tasks.register<Exec>("applyVendorPatches") {
     )
 }
 
+// Delegate build and publish to the Configurate composite build (populated after applyConfiguratePatches).
+listOf("build", "publish").forEach { taskName ->
+    tasks.register(taskName) {
+        group = if (taskName == "build") "build" else "publishing"
+        description = "Delegates '$taskName' to the Configurate composite build."
+        dependsOn(
+            gradle.includedBuilds
+                .filter { it.name == "Configurate" }
+                .map { it.task(":$taskName") }
+        )
+    }
+}

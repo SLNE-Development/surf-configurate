@@ -94,3 +94,43 @@ git commit -m "rebuild patches"
 | 2 | `0002-Update-gitpatcher-to-2.0.0.patch`                        | Upgrade internal gitpatcher from 1.1.2 → 2.0.0 (Gradle 9+ compatibility) |
 | 3 | `0003-Bump-vendor-gradle-version-to-9.5.0.patch`               | Bump Gradle wrapper in `vendor/` to 9.5.0                                |
 | 4 | `0004-YAML-comments-support.patch`                             | Extended YAML comment support                                            |
+
+## CI / GitHub Actions
+
+The project uses a self-hosted GitHub Actions workflow defined in
+`.github/workflows/build.yml`.
+
+### What the pipeline does
+
+| Step | Command |
+|------|---------|
+| Checkout | `actions/checkout` with `submodules: recursive` |
+| Apply patches | `./gradlew applyConfiguratePatches` (includes vendor patches) |
+| Build | `./gradlew build` (delegates to the Configurate composite build) |
+| Publish | `./gradlew publish -I gradle/init.d/publishing-repos.init.gradle.kts` |
+| Release | Creates a GitHub Release via `softprops/action-gh-release` |
+
+### Required repository secrets
+
+| Secret | Description |
+|--------|-------------|
+| `SLNE_RELEASES_REPO_USERNAME` | Username for the SLNE Maven repository |
+| `SLNE_RELEASES_REPO_PASSWORD` | Password for the SLNE Maven repository |
+
+### Versioning
+
+| Trigger | Version |
+|---------|---------|
+| Push to `master` | `4.2.0-SNAPSHOT` → marked as pre-release |
+| Push of tag `v4.2.0` | `4.2.0` → marked as latest release |
+
+To release a new version, push a git tag:
+```bash
+git tag v4.2.0
+git push origin v4.2.0
+```
+
+### Publishing repository
+
+The SLNE Maven repository URL defaults to `https://repo.slne-dev.eu/releases`.
+Override it by setting the `SLNE_RELEASES_REPO_URL` environment variable or secret.
