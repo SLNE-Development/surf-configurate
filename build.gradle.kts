@@ -23,11 +23,7 @@ gitPatcher.patchedRepos {
     }
 }
 
-tasks.named("applyConfiguratePatches") {
-    finalizedBy("applyVendorPatches")
-}
-
-tasks.register<Exec>("applyVendorPatches") {
+val applyVendorPatches = tasks.register<Exec>("applyVendorPatches") {
     description = "Applies vendor patches (snakeyaml, typesafe-config) inside Configurate/vendor"
     group = "gitpatcher"
 
@@ -35,11 +31,20 @@ tasks.register<Exec>("applyVendorPatches") {
 
     workingDir = file("Configurate/vendor")
     commandLine(
-        file("Configurate/vendor/gradlew${if (System.getProperty("os.name").lowercase().contains("win")) ".bat" else ""}"),
+        file(
+            "Configurate/vendor/gradlew${
+                if (System.getProperty("os.name").lowercase().contains("win")) ".bat" else ""
+            }"
+        ),
         "applyPatches",
         "--stacktrace"
     )
 }
+
+tasks.named("applyConfiguratePatches") {
+    finalizedBy(applyVendorPatches)
+}
+
 
 // Delegate build and publish to the Configurate composite build (populated after applyConfiguratePatches).
 listOf("build", "publish").forEach { taskName ->
