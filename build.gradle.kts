@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.3.20"
+    java
 }
 
 group = "dev.slne.forks.configurate"
@@ -9,14 +9,20 @@ repositories {
     mavenCentral()
 }
 
-dependencies {
-    testImplementation(kotlin("test"))
+tasks.register<Exec>("initUpstream") {
+    group = "patching"
+    description = "Clone or update the Configurate upstream"
+    commandLine("bash", "scripts/init-upstream.sh")
 }
 
-kotlin {
-    jvmToolchain(25)
+tasks.register<Exec>("applyPatches") {
+    group = "patching"
+    description = "Apply all patches onto a fresh upstream checkout"
+    commandLine("bash", "scripts/apply-patches.sh")
 }
 
-tasks.test {
-    useJUnitPlatform()
+tasks.register<Exec>("rebuildPatches") {
+    group = "patching"
+    description = "Regenerate patches/*.patch from Configurate/ working copy"
+    commandLine("bash", "scripts/rebuild-patches.sh")
 }
