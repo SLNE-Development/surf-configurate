@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: twisti <76837088+twisti-dev@users.noreply.github.com>
+Date: Wed, 13 May 2026 14:55:38 +0200
+Subject: [PATCH] Update gitpatcher to 2.0.0
+
+
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index 5f5e74e1be5e133bd83695cd3eeef4f1d9fb162f..eae50805e9c207b252c0af7433f58e3aa6ebd2ac 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -78,7 +78,7 @@ aggregateJavadoc = "io.freefair.aggregate-javadoc-jar:8.12.2"
+ detekt = "io.gitlab.arturbosch.detekt:1.23.8"
+ dokka = "org.jetbrains.dokka:1.9.20"
+ gitPublish = "org.ajoberstar.git-publish:5.1.0"
+-gitpatcher = { id = "ca.stellardrift.gitpatcher", version = "1.1.2" }
++gitpatcher = { id = "ca.stellardrift.gitpatcher", version = "2.0.0" }
+ indra-sonatype = { id = "net.kyori.indra.publishing.sonatype", version.ref = "indra" }
+ indra-git = { id = "net.kyori.indra.git", version.ref = "indra" }
+ kotlin = "org.jetbrains.kotlin.jvm:1.9.25"
