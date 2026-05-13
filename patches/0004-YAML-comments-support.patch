@@ -1,0 +1,640 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: twisti <76837088+twisti-dev@users.noreply.github.com>
+Date: Wed, 13 May 2026 15:32:45 +0200
+Subject: [PATCH] YAML comments support
+
+Apply https://github.com/SpongePowered/Configurate/pull/410 without tests
+
+diff --git a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/NodeStyle.java b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/NodeStyle.java
+index a269d280a03de9a0a9c4f53d8cb8ae554dd105dc..1fc08be690cbbb70688981042d5bd20869e2fdf7 100644
+--- a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/NodeStyle.java
++++ b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/NodeStyle.java
+@@ -16,8 +16,8 @@
+  */
+ package org.spongepowered.configurate.yaml;
+ 
+-import org.checkerframework.checker.nullness.qual.Nullable;
+-import org.yaml.snakeyaml.DumperOptions;
++import org.checkerframework.checker.nullness.qual.*;
++import org.yaml.snakeyaml.*;
+ 
+ /**
+  * Representation of collections and mappings in a YAML document.
+@@ -34,8 +34,7 @@ public enum NodeStyle {
+     /**
+      * Always use <a href="https://yaml.org/spec/1.1/#id902924">flow style</a>.
+      */
+-    FLOW(DumperOptions.FlowStyle.FLOW)
+-    ;
++    FLOW(DumperOptions.FlowStyle.FLOW);
+ 
+     private final DumperOptions.FlowStyle snake;
+ 
+@@ -47,4 +46,17 @@ public enum NodeStyle {
+         return style == null ? DumperOptions.FlowStyle.AUTO : style.snake;
+     }
+ 
++    static @Nullable NodeStyle fromSnakeYaml(final DumperOptions.FlowStyle style) {
++        switch (style) {
++            case AUTO:
++                return null;
++            case BLOCK:
++                return BLOCK;
++            case FLOW:
++                return FLOW;
++            default:
++                throw new IllegalArgumentException("Unknown style " + style);
++        }
++    }
++
+ }
+diff --git a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/ScalarStyle.java b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/ScalarStyle.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..892287d244a5629149a6ef326a3177b0e3c264a1
+--- /dev/null
++++ b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/ScalarStyle.java
+@@ -0,0 +1,114 @@
++/*
++ * Configurate
++ * Copyright (C) zml and Configurate contributors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.spongepowered.configurate.yaml;
++
++import org.jspecify.annotations.Nullable;
++import org.yaml.snakeyaml.DumperOptions;
++
++import java.util.EnumMap;
++import java.util.Map;
++
++/**
++ * Style that can be used to represent a scalar.
++ *
++ * @since 4.2.0
++ */
++public enum ScalarStyle {
++    /**
++     * A double-quoted string.
++     *
++     * <pre>"hello world"</pre>
++     *
++     * @since 4.2.0
++     */
++    DOUBLE_QUOTED(DumperOptions.ScalarStyle.DOUBLE_QUOTED),
++
++    /**
++     * A single-quoted string.
++     *
++     * <pre>'hello world'</pre>
++     *
++     * @since 4.2.0
++     */
++    SINGLE_QUOTED(DumperOptions.ScalarStyle.SINGLE_QUOTED),
++
++    /**
++     * String without any quotation.
++     *
++     * <p>This may be ambiguous with non-string types.</p>
++     *
++     * @since 4.2.0
++     */
++    UNQUOTED(DumperOptions.ScalarStyle.PLAIN),
++
++    /**
++     * Folded scalar.
++     *
++     * <pre>{@code
++     * key: >
++     *   folded scalar
++     *   line breaks collapsed
++     * }</pre>
++     *
++     * @since 4.2.0
++     */
++    FOLDED(DumperOptions.ScalarStyle.FOLDED),
++
++    /**
++     * Literal scalar.
++     *
++     * <pre>{@code
++     * key: |
++     *   literal scalar
++     *   line breaks preserved
++     * }</pre>
++     *
++     * @since 4.2.0
++     */
++    LITERAL(DumperOptions.ScalarStyle.LITERAL)
++    ;
++
++    private static final Map<DumperOptions.ScalarStyle, ScalarStyle> BY_SNAKE = new EnumMap<>(DumperOptions.ScalarStyle.class);
++    private final DumperOptions.ScalarStyle snake;
++
++    ScalarStyle(final DumperOptions.ScalarStyle snake) {
++        this.snake = snake;
++    }
++
++    static DumperOptions.ScalarStyle asSnakeYaml(
++            final @Nullable ScalarStyle style,
++            final DumperOptions.@Nullable ScalarStyle fallback
++    ) {
++        if (style != null) {
++            return style.snake;
++        } else if (fallback != null) {
++            return fallback;
++        } else {
++            return DumperOptions.ScalarStyle.PLAIN;
++        }
++    }
++
++    static ScalarStyle fromSnakeYaml(final DumperOptions.ScalarStyle style) {
++        return BY_SNAKE.getOrDefault(style, UNQUOTED);
++    }
++
++    static {
++        for (final ScalarStyle style : values()) {
++            BY_SNAKE.put(style.snake, style);
++        }
++    }
++}
+diff --git a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConfigurationLoader.java b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConfigurationLoader.java
+index 02cc8c369e36b24c39360d18bed00e95cc8740de..e74111f366f4e1031373b52cd330ad5c5fa0dc1f 100644
+--- a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConfigurationLoader.java
++++ b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConfigurationLoader.java
+@@ -22,6 +22,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
+ import org.spongepowered.configurate.CommentedConfigurationNode;
+ import org.spongepowered.configurate.ConfigurationNode;
+ import org.spongepowered.configurate.ConfigurationOptions;
++import org.spongepowered.configurate.RepresentationHint;
+ import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
+ import org.spongepowered.configurate.loader.CommentHandler;
+ import org.spongepowered.configurate.loader.CommentHandlers;
+@@ -56,6 +57,25 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
+             Boolean.class, Integer.class, Long.class, BigInteger.class, Double.class, // numeric
+             byte[].class, String.class, Date.class, java.sql.Date.class, Timestamp.class); // complex types
+ 
++    /**
++     * The YAML scalar style this node should attempt to use.
++     *
++     * <p>If the chosen scalar style would produce syntactically invalid YAML, a
++     * valid one will replace it.</p>
++     *
++     * @since 4.2.0
++     */
++    public static final RepresentationHint<ScalarStyle> SCALAR_STYLE = RepresentationHint.of("configurate:yaml/scalarstyle", ScalarStyle.class);
++
++    /**
++     * The YAML node style to use for collection nodes. A {@code null} value
++     * will instruct the emitter to fall back to the
++     * {@link Builder#nodeStyle()} setting.
++     *
++     * @since 4.2.0
++     */
++    public static final RepresentationHint<NodeStyle> NODE_STYLE = RepresentationHint.of("configurate:yaml/nodestyle", NodeStyle.class);
++
+     /**
+      * Creates a new {@link YamlConfigurationLoader} builder.
+      *
+@@ -73,6 +93,10 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
+      * <dl>
+      *     <dt>&lt;prefix&gt;.yaml.node-style</dt>
+      *     <dd>Equivalent to {@link #nodeStyle(NodeStyle)}</dd>
++     *     <dt>&lt;prefix&gt;.yaml.comments-enabled</dt>
++     *     <dd>Equivalent to {@link #commentsEnabled(boolean)}</dd>
++     *     <dt>&lt;prefix&gt;.yaml.line-length</dt>
++     *     <dd>Equivalent to {@link #lineLength(int)}</dd>
+      * </dl>
+      *
+      * @since 4.0.0
+@@ -106,6 +130,22 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
+          */
+         public static final Option<Integer> INDENT = UNSAFE_SCHEMA.intOption("yaml:indent", 4);
+ 
++        /**
++         * Whether comments should be read from and written to YAML documents.
++         *
++         * @see #commentsEnabled(boolean)
++         * @since 4.2.0
++         */
++        public static final Option<Boolean> ENABLE_COMMENTS = UNSAFE_SCHEMA.booleanOption("yaml:comments_enabled", true);
++
++        /**
++         * The maximum preferred line length when emitting YAML output.
++         *
++         * @see #lineLength(int)
++         * @since 4.2.0
++         */
++        public static Option<Integer> LINE_LENGTH = UNSAFE_SCHEMA.intOption("yaml:line_length", 150);
++
+         private final DumperOptions options = new DumperOptions();
+ 
+         Builder() {
+@@ -181,35 +221,107 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
+             return this.optionState().value(NODE_STYLE);
+         }
+ 
++        /**
++         * Set whether comment handling is enabled on this loader.
++         *
++         * <p>When comment handling is enabled, comments will be read from files
++         * and written back to files where possible.</p>
++         *
++         * <p>The default value is {@code true}</p>
++         *
++         * @param enableComments whether comment handling should be enabled
++         * @return this builder (for chaining)
++         * @since 4.2.0
++         */
++        public Builder commentsEnabled(final boolean enableComments) {
++            this.optionStateBuilder().value(ENABLE_COMMENTS, enableComments);
++            return this;
++        }
++
++        /**
++         * Get whether comment handling is enabled.
++         *
++         * @return whether comment handling is enabled
++         * @see #commentsEnabled(boolean) for details on comment handling
++         * @since 4.2.0
++         */
++        public boolean commentsEnabled() {
++            return this.optionState().value(ENABLE_COMMENTS);
++        }
++
++        /**
++         * Set the maximum length of a configuration line.
++         *
++         * <p>The default value is {@code 150}</p>
++         *
++         * @param lineLength the maximum length of a configuration line
++         * @return this builder (for chaining)
++         * @since 4.2.0
++         */
++        public Builder lineLength(final int lineLength) {
++            this.optionStateBuilder().value(LINE_LENGTH, lineLength);
++            return this;
++        }
++
++        /**
++         * Get the maximum length of a configuration line.
++         *
++         * @return the maximum length of a configuration line
++         * @see #lineLength(int) for details on the line length
++         * @since 4.2.0
++         */
++        public int lineLength() {
++            return this.optionState().value(LINE_LENGTH);
++        }
++
+         @Override
+         public YamlConfigurationLoader build() {
+             return new YamlConfigurationLoader(this);
+         }
+     }
+ 
++    private final ThreadLocal<YamlConstructor> constructor;
+     private final ThreadLocal<Yaml> yaml;
+ 
+     private YamlConfigurationLoader(final Builder builder) {
+         super(builder, new CommentHandler[] {CommentHandlers.HASH});
+         final LoaderOptions loaderOpts = new LoaderOptions()
+             .setAcceptTabs(true)
+-            .setProcessComments(false);
++            .setProcessComments(builder.commentsEnabled());
+         loaderOpts.setCodePointLimit(Integer.MAX_VALUE);
+ 
+         final DumperOptions opts = builder.options;
+-        opts.setDefaultFlowStyle(NodeStyle.asSnakeYaml(builder.optionState().value(Builder.NODE_STYLE)));
+-        opts.setIndent(builder.optionState().value(Builder.INDENT));
+-        this.yaml = ThreadLocal.withInitial(() -> new Yaml(new Constructor(loaderOpts), new Representer(opts), opts, loaderOpts));
++        opts.setDefaultFlowStyle(NodeStyle.asSnakeYaml(builder.nodeStyle()));
++        opts.setIndent(builder.indent());
++        opts.setProcessComments(builder.commentsEnabled());
++        opts.setWidth(builder.lineLength());
++        opts.setIndicatorIndent(builder.indent());
++        opts.setIndentWithIndicator(true);
++
++        // the constructor needs ConfigurationOptions, which is only available when called (loadInternal)
++        this.constructor = ThreadLocal.withInitial(() -> new YamlConstructor(loaderOpts));
++        this.yaml = ThreadLocal.withInitial(() -> new Yaml(constructor.get(), new YamlRepresenter(true, opts), opts, loaderOpts));
+     }
+ 
+     @Override
+     protected void loadInternal(final CommentedConfigurationNode node, final BufferedReader reader) {
+-        node.raw(this.yaml.get().load(reader));
++        // the constructor needs ConfigurationOptions for the to be created nodes
++        // and since it's a thread-local, this won't cause any issues
++        this.constructor.get().options = node.options();
++
++        @Nullable CommentedConfigurationNode loaded = this.yaml.get().load(reader);
++        // when a file exists but is empty (or if the file only exists of comments), the first event will be StreamEnd.
++        // getSingleNode will return null, getSingleData uses the Constructor of Tag Null, which just returns null.
++        // So we have to map null to an empty root node.
++        if (loaded == null) {
++            loaded = CommentedConfigurationNode.root(node.options());
++        }
++        node.from(loaded);
+     }
+ 
+     @Override
+     protected void saveInternal(final ConfigurationNode node, final Writer writer) {
+-        this.yaml.get().dump(node.raw(), writer);
++        this.yaml.get().dump(node, writer);
+     }
+ 
+     @Override
+diff --git a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConstructor.java b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConstructor.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d36cf3bc83048170241f483f656dfe0d5ba2afa
+--- /dev/null
++++ b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConstructor.java
+@@ -0,0 +1,133 @@
++/*
++ * Configurate
++ * Copyright (C) zml and Configurate contributors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.spongepowered.configurate.yaml;
++
++import org.jspecify.annotations.*;
++import org.spongepowered.configurate.*;
++import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
++import org.yaml.snakeyaml.*;
++import org.yaml.snakeyaml.comments.CommentLine;
++import org.yaml.snakeyaml.constructor.*;
++import org.yaml.snakeyaml.nodes.*;
++
++import java.util.Collection;
++import java.util.Collections;
++import java.util.List;
++import java.util.regex.*;
++
++import static java.util.Objects.requireNonNull;
++
++@NullMarked
++class YamlConstructor extends Constructor {
++    @Nullable ConfigurationOptions options;
++
++    private static final Pattern LINE_BREAK_PATTERN = Pattern.compile("\\R");
++
++    public YamlConstructor(LoaderOptions loadingConfig) {
++        super(loadingConfig);
++    }
++
++    @Override
++    public Object getSingleData(Class<?> type) {
++        if (this.options == null) {
++            throw new IllegalStateException("options must be set before calling load!");
++        }
++        return super.getSingleData(type);
++    }
++
++    @Override
++    protected Object constructObjectNoCheck(Node yamlNode) {
++        requireNonNull(options, "options must not be null");
++        final CommentedConfigurationNode node = CommentedConfigurationNode.root(this.options);
++
++        // alright, let's first check some interesting behaviour.
++        // When you have a file with only empty lines (has to be at least two),
++        // a Tag of the type COMMENT will be executed.
++        // It'll have a blockComment of the type empty line.
++        // This is unlike the behaviour of an empty file and a file with only comments,
++        // because both won't be seen as an object and will instead return null by Yaml#load.
++        // Let's filter out the multi-empty-lines behaviour and return an empty node instead.
++        if (yamlNode.getTag() == Tag.COMMENT) {
++            return node;
++        }
++
++        if (yamlNode.getNodeId() == NodeId.mapping) {
++            // make sure to mark it as a map type, even if the map itself is empty
++            node.raw(Collections.emptyMap());
++            final MappingNode mapping = (MappingNode) yamlNode;
++            if (mapping.getFlowStyle() != null) {
++                node.hint(YamlConfigurationLoader.NODE_STYLE, NodeStyle.fromSnakeYaml(mapping.getFlowStyle()));
++            }
++
++            for (final NodeTuple tuple : mapping.getValue()) {
++                final ConfigurationNode keyNode = (ConfigurationNode) this.constructObject(tuple.getKeyNode());
++                final Node valueNode = tuple.getValueNode();
++
++                // comments are on the key, not the value
++                node.node(requireNonNull(keyNode.raw()))
++                        .from((ConfigurationNode) constructObject(valueNode))
++                        .comment(commentFor(tuple.getKeyNode().getBlockComments()));
++            }
++
++            return node.comment(commentFor(yamlNode.getBlockComments()));
++        }
++
++        final Object raw = super.constructObjectNoCheck(yamlNode);
++        if (raw instanceof Collection<?>) {
++            // make sure to mark it as a list type, even if the collection itself is empty
++            node.raw(Collections.emptyList());
++            if (((SequenceNode) yamlNode).getFlowStyle() != null) {
++                node.hint(YamlConfigurationLoader.NODE_STYLE, NodeStyle.fromSnakeYaml(((SequenceNode) yamlNode).getFlowStyle()));
++            }
++
++            for (final Object value : (Collection<?>) raw) {
++                node.appendListNode().from((ConfigurationNode) value);
++            }
++        } else {
++            if (yamlNode instanceof ScalarNode) {
++                node.hint(YamlConfigurationLoader.SCALAR_STYLE, ScalarStyle.fromSnakeYaml(((ScalarNode) yamlNode).getScalarStyle()));
++            }
++            node.raw(raw);
++        }
++
++        return node.comment(commentFor(yamlNode.getBlockComments()));
++    }
++
++    private static @Nullable String commentFor(final @Nullable List<CommentLine> commentLines) {
++        if (commentLines == null || commentLines.isEmpty()) {
++            return null;
++        }
++
++        final StringBuilder outputBuilder = new StringBuilder();
++        for (final CommentLine line : commentLines) {
++            if (outputBuilder.length() > 0) {
++                outputBuilder.append(AbstractConfigurationLoader.CONFIGURATE_LINE_SEPARATOR);
++            }
++            final String lineStripped = removeLineBreaksForLine(line.getValue());
++            if (!lineStripped.isEmpty() && lineStripped.charAt(0) == ' ') {
++                outputBuilder.append(lineStripped, 1, lineStripped.length());
++            } else {
++                outputBuilder.append(lineStripped);
++            }
++        }
++        return outputBuilder.toString();
++    }
++
++    private static String removeLineBreaksForLine(final String line) {
++        return LINE_BREAK_PATTERN.matcher(line).replaceAll("");
++    }
++}
+diff --git a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlRepresenter.java b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlRepresenter.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..a4b0f32b9ff4f52cc317dc6de7acd6df9c364a3b
+--- /dev/null
++++ b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlRepresenter.java
+@@ -0,0 +1,139 @@
++/*
++ * Configurate
++ * Copyright (C) zml and Configurate contributors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.spongepowered.configurate.yaml;
++
++import static org.spongepowered.configurate.loader.AbstractConfigurationLoader.*;
++
++import org.jetbrains.annotations.*;
++import org.spongepowered.configurate.*;
++import org.yaml.snakeyaml.*;
++import org.yaml.snakeyaml.DumperOptions.*;
++import org.yaml.snakeyaml.DumperOptions.ScalarStyle;
++import org.yaml.snakeyaml.comments.*;
++import org.yaml.snakeyaml.nodes.*;
++import org.yaml.snakeyaml.nodes.Node;
++import org.yaml.snakeyaml.representer.*;
++
++import java.util.*;
++import java.util.stream.*;
++
++public class YamlRepresenter extends Representer {
++    private static final CommentLine BLANK_LINE = new CommentLine(null, null, "", CommentType.BLANK_LINE);
++
++    private final boolean padComments;
++
++    public YamlRepresenter(final boolean padComments, DumperOptions options) {
++        super(options);
++        this.padComments = padComments;
++        multiRepresenters.put(ConfigurationNode.class, new ConfigurationNodeRepresent());
++        nullRepresenter = new EmptyNullRepresenter();
++    }
++
++    private final class ConfigurationNodeRepresent implements Represent {
++
++        @Override
++        public Node representData(Object nodeObject) {
++            final ConfigurationNode node = (ConfigurationNode) nodeObject;
++
++            final Node yamlNode;
++            if (node.isMap()) {
++                final List<NodeTuple> children = new ArrayList<>();
++                boolean first = true;
++                for (Map.Entry<Object, ? extends ConfigurationNode> ent : node.childrenMap().entrySet()) {
++                    // SnakeYAML supports both key and value comments. Add the comments on the key
++                    final Node value = represent(ent.getValue());
++                    final Node key = represent(ent.getKey());
++                    key.setBlockComments(value.getBlockComments());
++                    value.setBlockComments(Collections.emptyList());
++                    if (
++                            !first
++                                    && !(node.parent() != null && node.parent().isList())
++                                    && key.getBlockComments() != null
++                                    && !key.getBlockComments().isEmpty()
++                    ) {
++                        key.getBlockComments().add(0, BLANK_LINE);
++                    }
++                    first = false;
++
++                    children.add(new NodeTuple(key, value));
++                }
++                yamlNode = new MappingNode(Tag.MAP, children, this.flowStyle(node));
++            } else if (node.isList()) {
++                final List<Node> children = new ArrayList<>();
++                for (ConfigurationNode ent : node.childrenList()) {
++                    children.add(represent(ent));
++                }
++                yamlNode = new SequenceNode(Tag.SEQ, children, this.flowStyle(node));
++            } else {
++                final Node optionNode = represent(node.rawScalar());
++                final @Nullable org.spongepowered.configurate.yaml.ScalarStyle requestedStyle
++                        = node.ownHint(YamlConfigurationLoader.SCALAR_STYLE);
++                if (optionNode instanceof ScalarNode && requestedStyle != null) {
++                    final ScalarNode scalar = (ScalarNode) optionNode;
++                    yamlNode = new ScalarNode(
++                            scalar.getTag(),
++                            scalar.getValue(),
++                            scalar.getStartMark(),
++                            scalar.getEndMark(),
++                            org.spongepowered.configurate.yaml.ScalarStyle.asSnakeYaml(requestedStyle, scalar.getScalarStyle())
++                    );
++                } else {
++                    yamlNode = optionNode;
++                }
++
++            }
++
++            if (node instanceof CommentedConfigurationNodeIntermediary<?>) {
++                final @Nullable String nodeComment = ((CommentedConfigurationNodeIntermediary<?>) node).comment();
++                if (nodeComment != null) {
++                    yamlNode.setBlockComments(
++                            Arrays.stream(CONFIGURATE_LINE_PATTERN.split(nodeComment))
++                                    .map(this::commentLineFor)
++                                    .collect(Collectors.toList())
++                    );
++                }
++            }
++
++            return yamlNode;
++        }
++
++        private FlowStyle flowStyle(final ConfigurationNode node) {
++            final @Nullable NodeStyle requested = node.ownHint(YamlConfigurationLoader.NODE_STYLE);
++            return NodeStyle.asSnakeYaml(requested);
++        }
++
++        private CommentLine commentLineFor(final String comment) {
++            if (comment.isEmpty()) {
++                return BLANK_LINE;
++            } else if (!YamlRepresenter.this.padComments || comment.charAt(0) == '#') {
++                return new CommentLine(null, null, comment, CommentType.BLOCK);
++            }
++            // prepend a space before the comment:
++            // before: #hello
++            // after:  # hello
++            return new CommentLine(null, null, " " + comment, CommentType.BLOCK);
++        }
++    }
++
++    private static final class EmptyNullRepresenter implements Represent {
++        @Override
++        public Node representData(final Object data) {
++            return new ScalarNode(Tag.NULL, "", null, null, ScalarStyle.PLAIN);
++        }
++    }
++
++}
