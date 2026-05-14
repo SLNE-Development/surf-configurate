@@ -2,6 +2,8 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/Configurate/vendor/snakeyaml-upstream" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/Configurate/vendor/typesafe-config-upstream" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/upstream" vcs="Git" />
   </component>
 </project>

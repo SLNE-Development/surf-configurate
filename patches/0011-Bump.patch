@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: twisti <76837088+twisti-dev@users.noreply.github.com>
+Date: Thu, 14 May 2026 09:14:27 +0200
+Subject: [PATCH] Bump
+
+
+diff --git a/vendor/snakeyaml-patches/0005-add-empty-.gitkeep-placeholder-file.patch b/vendor/snakeyaml-patches/0005-add-empty-.gitkeep-placeholder-file.patch
+index 197d9c446e59df6e5b0b8897bfa33d1840a0dd81..ec4a14e3caa32033dd9d65fec9bb5945eaa6e035 100644
+--- a/vendor/snakeyaml-patches/0005-add-empty-.gitkeep-placeholder-file.patch
++++ b/vendor/snakeyaml-patches/0005-add-empty-.gitkeep-placeholder-file.patch
+@@ -1,7 +1,7 @@
+ From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+ From: twisti <76837088+twisti-dev@users.noreply.github.com>
+ Date: Thu, 14 May 2026 09:00:56 +0200
+-Subject: [PATCH]  add empty .gitkeep placeholder file
++Subject: [PATCH] add empty .gitkeep placeholder file
+ 
+ 
+ diff --git a/.gitkeep b/.gitkeep

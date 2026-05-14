@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: twisti <76837088+twisti-dev@users.noreply.github.com>
+Date: Wed, 13 May 2026 22:29:25 +0200
+Subject: [PATCH] Update publishing
+
+
+diff --git a/build.gradle b/build.gradle
+index 1906b008d5dd4e7b7869f12421e78b9daae9b87e..195896e18cbc0e850147b51cec3f4e40bc4a6837 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -14,6 +14,20 @@ plugins {
+     id 'org.spongepowered.configurate.build.base'
+ }
+ 
++// Aggregate publish lifecycle task for all subprojects
++def publishLifecycle = tasks.register('publish') {
++    group = 'publishing'
++    description = 'Publishes all Maven artifacts for all subprojects.'
++}
++
++subprojects {
++    plugins.withId('maven-publish') {
++        publishLifecycle.configure {
++            dependsOn tasks.named('publish')
++        }
++    }
++}
++
+ tasks.named('aggregateJavadoc').configure {
+     def gradleJdk = JavaVersion.current()
+     // at least java 11, but not 12 (java 12 is broken for some reason :( )

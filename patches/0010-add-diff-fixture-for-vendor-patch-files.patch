@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: twisti <76837088+twisti-dev@users.noreply.github.com>
+Date: Thu, 14 May 2026 09:07:21 +0200
+Subject: [PATCH] add diff fixture for vendor patch files
+
+* add diff file containing snakeyaml and typesafe-config .gitkeep patch additions
+
+diff --git a/diff b/diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..e550655ceff676ab4bf09ef4976f84898fe397f6
+--- /dev/null
++++ b/diff
+@@ -0,0 +1,30 @@
++[1mdiff --git a/vendor/snakeyaml-patches/0005-add-empty-.gitkeep-placeholder-file.patch b/vendor/snakeyaml-patches/0005-add-empty-.gitkeep-placeholder-file.patch[m
++[1mnew file mode 100644[m
++[1mindex 00000000..197d9c44[m
++[1m--- /dev/null[m
++[1m+++ b/vendor/snakeyaml-patches/0005-add-empty-.gitkeep-placeholder-file.patch[m
++[36m@@ -0,0 +1,9 @@[m
++[32m+[m[32mFrom 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001[m
++[32m+[m[32mFrom: twisti <76837088+twisti-dev@users.noreply.github.com>[m
++[32m+[m[32mDate: Thu, 14 May 2026 09:00:56 +0200[m
++[32m+[m[32mSubject: [PATCH]  add empty .gitkeep placeholder file[m
++[32m+[m
++[32m+[m
++[32m+[m[32mdiff --git a/.gitkeep b/.gitkeep[m
++[32m+[m[32mnew file mode 100644[m
++[32m+[m[32mindex 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391[m
++[1mdiff --git a/vendor/typesafe-config-patches/0009-chore-add-empty-.gitkeep-placeholder-file.patch b/vendor/typesafe-config-patches/0009-chore-add-empty-.gitkeep-placeholder-file.patch[m
++[1mnew file mode 100644[m
++[1mindex 00000000..28a58eb5[m
++[1m--- /dev/null[m
++[1m+++ b/vendor/typesafe-config-patches/0009-chore-add-empty-.gitkeep-placeholder-file.patch[m
++[36m@@ -0,0 +1,9 @@[m
++[32m+[m[32mFrom 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001[m
++[32m+[m[32mFrom: twisti <76837088+twisti-dev@users.noreply.github.com>[m
++[32m+[m[32mDate: Thu, 14 May 2026 09:01:31 +0200[m
++[32m+[m[32mSubject: [PATCH] chore: add empty .gitkeep placeholder file[m
++[32m+[m
++[32m+[m
++[32m+[m[32mdiff --git a/config/.gitkeep b/config/.gitkeep[m
++[32m+[m[32mnew file mode 100644[m
++[32m+[m[32mindex 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391[m

@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SLNE Dev <ci@slne-dev.eu>
+Date: Wed, 13 May 2026 22:11:18 +0200
+Subject: [PATCH] Use SLNE fork group and disable GitHub Packages publishing
+
+
+diff --git a/build-logic/src/main/groovy/org.spongepowered.configurate.build.publishing.gradle b/build-logic/src/main/groovy/org.spongepowered.configurate.build.publishing.gradle
+index c87de6838b22ae81831a0beb01d7199d4b8bbb8f..2b1f109873e0873219466d9bf84250aafd494db2 100644
+--- a/build-logic/src/main/groovy/org.spongepowered.configurate.build.publishing.gradle
++++ b/build-logic/src/main/groovy/org.spongepowered.configurate.build.publishing.gradle
+@@ -88,7 +88,7 @@ if (project.hasProperty("spongeKeyStore")) {
+ 
+ indra {
+     github("SpongePowered", "Configurate") {
+-        publishing(true) // GH Packages
++        publishing(false) // Disabled - published to SLNE repo instead
+         ci(true) // GH Actions
+     }
+     apache2License()
+diff --git a/gradle.properties b/gradle.properties
+index 17f027daed28ffd9edc7c4fc3eea5a3449fceb26..4aeef86ca76c346a251be30a15d7e5f74e594b71 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,5 +1,5 @@
+ # Metadata
+-group=org.spongepowered
++group=dev.slne.forks.configurate
+ version=4.2.0
+ 
+ javadocPublishRoot=https://jd.spongepowered.org/configurate/
