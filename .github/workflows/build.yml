@@ -46,7 +46,7 @@ jobs:
           allow-snapshot-wrappers: true
 
       - name: Make gradlew executable
-        run: chmod +x ./gradlew
+        run: find . -name "gradlew" -exec chmod +x {} \;
 
       # ---------------------------------------------------------------
       # Patch application — must happen before any Configurate tasks
