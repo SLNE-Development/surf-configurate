@@ -169,7 +169,7 @@ index 0000000000000000000000000000000000000000..892287d244a5629149a6ef326a3177b0
 +    }
 +}
 diff --git a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConfigurationLoader.java b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConfigurationLoader.java
-index 02cc8c369e36b24c39360d18bed00e95cc8740de..e74111f366f4e1031373b52cd330ad5c5fa0dc1f 100644
+index 02cc8c369e36b24c39360d18bed00e95cc8740de..174e85c0e37daad81f5064c488d68b2b94133d39 100644
 --- a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConfigurationLoader.java
 +++ b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConfigurationLoader.java
 @@ -22,6 +22,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
@@ -235,7 +235,7 @@ index 02cc8c369e36b24c39360d18bed00e95cc8740de..e74111f366f4e1031373b52cd330ad5c
 +         * @see #lineLength(int)
 +         * @since 4.2.0
 +         */
-+        public static Option<Integer> LINE_LENGTH = UNSAFE_SCHEMA.intOption("yaml:line_length", 150);
++        public final static Option<Integer> LINE_LENGTH = UNSAFE_SCHEMA.intOption("yaml:line_length", 150);
 +
          private final DumperOptions options = new DumperOptions();
  
@@ -356,10 +356,10 @@ index 02cc8c369e36b24c39360d18bed00e95cc8740de..e74111f366f4e1031373b52cd330ad5c
      @Override
 diff --git a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConstructor.java b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConstructor.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d36cf3bc83048170241f483f656dfe0d5ba2afa
+index 0000000000000000000000000000000000000000..c74252090d41d292a0da362cce67f0a264523d25
 --- /dev/null
 +++ b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlConstructor.java
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,137 @@
 +/*
 + * Configurate
 + * Copyright (C) zml and Configurate contributors
@@ -378,33 +378,36 @@ index 0000000000000000000000000000000000000000..2d36cf3bc83048170241f483f656dfe0
 + */
 +package org.spongepowered.configurate.yaml;
 +
-+import org.jspecify.annotations.*;
-+import org.spongepowered.configurate.*;
++import static java.util.Objects.requireNonNull;
++
++import org.checkerframework.checker.nullness.qual.Nullable;
++import org.spongepowered.configurate.CommentedConfigurationNode;
++import org.spongepowered.configurate.ConfigurationNode;
++import org.spongepowered.configurate.ConfigurationOptions;
 +import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
-+import org.yaml.snakeyaml.*;
++import org.yaml.snakeyaml.LoaderOptions;
 +import org.yaml.snakeyaml.comments.CommentLine;
-+import org.yaml.snakeyaml.constructor.*;
++import org.yaml.snakeyaml.constructor.Constructor;
 +import org.yaml.snakeyaml.nodes.*;
 +
 +import java.util.Collection;
 +import java.util.Collections;
 +import java.util.List;
-+import java.util.regex.*;
++import java.util.regex.Pattern;
 +
-+import static java.util.Objects.requireNonNull;
-+
-+@NullMarked
 +class YamlConstructor extends Constructor {
-+    @Nullable ConfigurationOptions options;
++
++    @Nullable
++    ConfigurationOptions options;
 +
 +    private static final Pattern LINE_BREAK_PATTERN = Pattern.compile("\\R");
 +
-+    public YamlConstructor(LoaderOptions loadingConfig) {
++    YamlConstructor(final LoaderOptions loadingConfig) {
 +        super(loadingConfig);
 +    }
 +
 +    @Override
-+    public Object getSingleData(Class<?> type) {
++    public Object getSingleData(final Class<?> type) {
 +        if (this.options == null) {
 +            throw new IllegalStateException("options must be set before calling load!");
 +        }
@@ -412,8 +415,8 @@ index 0000000000000000000000000000000000000000..2d36cf3bc83048170241f483f656dfe0
 +    }
 +
 +    @Override
-+    protected Object constructObjectNoCheck(Node yamlNode) {
-+        requireNonNull(options, "options must not be null");
++    protected Object constructObjectNoCheck(final Node yamlNode) {
++        requireNonNull(this.options, "options must not be null");
 +        final CommentedConfigurationNode node = CommentedConfigurationNode.root(this.options);
 +
 +        // alright, let's first check some interesting behaviour.
@@ -492,13 +495,14 @@ index 0000000000000000000000000000000000000000..2d36cf3bc83048170241f483f656dfe0
 +    private static String removeLineBreaksForLine(final String line) {
 +        return LINE_BREAK_PATTERN.matcher(line).replaceAll("");
 +    }
++
 +}
 diff --git a/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlRepresenter.java b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlRepresenter.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..a4b0f32b9ff4f52cc317dc6de7acd6df9c364a3b
+index 0000000000000000000000000000000000000000..b6ca9f5d180acdeb87c254b7ea21066920a5a043
 --- /dev/null
 +++ b/format/yaml/src/main/java/org/spongepowered/configurate/yaml/YamlRepresenter.java
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,163 @@
 +/*
 + * Configurate
 + * Copyright (C) zml and Configurate contributors
@@ -517,27 +521,51 @@ index 0000000000000000000000000000000000000000..a4b0f32b9ff4f52cc317dc6de7acd6df
 + */
 +package org.spongepowered.configurate.yaml;
 +
-+import static org.spongepowered.configurate.loader.AbstractConfigurationLoader.*;
++import static org.spongepowered.configurate.loader.AbstractConfigurationLoader.CONFIGURATE_LINE_PATTERN;
 +
-+import org.jetbrains.annotations.*;
-+import org.spongepowered.configurate.*;
-+import org.yaml.snakeyaml.*;
-+import org.yaml.snakeyaml.DumperOptions.*;
++import org.checkerframework.checker.nullness.qual.Nullable;
++import org.spongepowered.configurate.CommentedConfigurationNodeIntermediary;
++import org.spongepowered.configurate.ConfigurationNode;
++import org.yaml.snakeyaml.DumperOptions;
++import org.yaml.snakeyaml.DumperOptions.FlowStyle;
 +import org.yaml.snakeyaml.DumperOptions.ScalarStyle;
-+import org.yaml.snakeyaml.comments.*;
-+import org.yaml.snakeyaml.nodes.*;
++import org.yaml.snakeyaml.comments.CommentLine;
++import org.yaml.snakeyaml.comments.CommentType;
++import org.yaml.snakeyaml.nodes.MappingNode;
 +import org.yaml.snakeyaml.nodes.Node;
-+import org.yaml.snakeyaml.representer.*;
++import org.yaml.snakeyaml.nodes.NodeTuple;
++import org.yaml.snakeyaml.nodes.ScalarNode;
++import org.yaml.snakeyaml.nodes.SequenceNode;
++import org.yaml.snakeyaml.nodes.Tag;
++import org.yaml.snakeyaml.representer.Represent;
++import org.yaml.snakeyaml.representer.Representer;
 +
-+import java.util.*;
-+import java.util.stream.*;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.Collections;
++import java.util.List;
++import java.util.Map;
++import java.util.stream.Collectors;
 +
++/**
++ * YAML representer that handles Configurate's node types.
++ *
++ * @since 4.2.0
++ */
 +public class YamlRepresenter extends Representer {
++
 +    private static final CommentLine BLANK_LINE = new CommentLine(null, null, "", CommentType.BLANK_LINE);
 +
 +    private final boolean padComments;
 +
-+    public YamlRepresenter(final boolean padComments, DumperOptions options) {
++    /**
++     * Creates a new representer.
++     *
++     * @param padComments whether to pad comment values with a space
++     * @param options the YAML dumper options
++     * @since 4.2.0
++     */
++    public YamlRepresenter(final boolean padComments, final DumperOptions options) {
 +        super(options);
 +        this.padComments = padComments;
 +        multiRepresenters.put(ConfigurationNode.class, new ConfigurationNodeRepresent());
@@ -547,7 +575,7 @@ index 0000000000000000000000000000000000000000..a4b0f32b9ff4f52cc317dc6de7acd6df
 +    private final class ConfigurationNodeRepresent implements Represent {
 +
 +        @Override
-+        public Node representData(Object nodeObject) {
++        public Node representData(final Object nodeObject) {
 +            final ConfigurationNode node = (ConfigurationNode) nodeObject;
 +
 +            final Node yamlNode;
@@ -581,7 +609,7 @@ index 0000000000000000000000000000000000000000..a4b0f32b9ff4f52cc317dc6de7acd6df
 +                yamlNode = new SequenceNode(Tag.SEQ, children, this.flowStyle(node));
 +            } else {
 +                final Node optionNode = represent(node.rawScalar());
-+                final @Nullable org.spongepowered.configurate.yaml.ScalarStyle requestedStyle
++                final org.spongepowered.configurate.yaml.@Nullable ScalarStyle requestedStyle
 +                        = node.ownHint(YamlConfigurationLoader.SCALAR_STYLE);
 +                if (optionNode instanceof ScalarNode && requestedStyle != null) {
 +                    final ScalarNode scalar = (ScalarNode) optionNode;

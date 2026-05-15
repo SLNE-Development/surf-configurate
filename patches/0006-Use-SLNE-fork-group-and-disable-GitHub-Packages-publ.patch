@@ -17,6 +17,38 @@ index c87de6838b22ae81831a0beb01d7199d4b8bbb8f..2b1f109873e0873219466d9bf84250aa
          ci(true) // GH Actions
      }
      apache2License()
+diff --git a/build.gradle b/build.gradle
+index 1906b008d5dd4e7b7869f12421e78b9daae9b87e..0fe0bacdb43d8c3b11c9492398f6b3c85524094e 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -8,12 +8,25 @@ plugins {
+     alias(libs.plugins.aggregateJavadoc)
+     alias(libs.plugins.gitPublish)
+     alias(libs.plugins.indra.git)
+-    alias(libs.plugins.indra.sonatype)
+-    alias(libs.plugins.nexusPublish)
++    // indra.sonatype and nexusPublish removed – publishing goes to SLNE repo only
+     id 'java-base'
+     id 'org.spongepowered.configurate.build.base'
+ }
+ 
++// Aggregate publish lifecycle task for all subprojects
++def publishLifecycle = tasks.register('publish') {
++    group = 'publishing'
++    description = 'Publishes all Maven artifacts for all subprojects.'
++}
++
++subprojects {
++    plugins.withId('maven-publish') {
++        publishLifecycle.configure {
++            dependsOn tasks.named('publish')
++        }
++    }
++}
++
+ tasks.named('aggregateJavadoc').configure {
+     def gradleJdk = JavaVersion.current()
+     // at least java 11, but not 12 (java 12 is broken for some reason :( )
 diff --git a/gradle.properties b/gradle.properties
 index 17f027daed28ffd9edc7c4fc3eea5a3449fceb26..4aeef86ca76c346a251be30a15d7e5f74e594b71 100644
 --- a/gradle.properties
