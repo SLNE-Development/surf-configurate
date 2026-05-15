@@ -1,48 +1,56 @@
-import java.io.File
 import java.util.Properties
 import org.gradle.api.publish.PublishingExtension
+import org.gradle.api.publish.maven.MavenPublication
 
-// gradle/init.d/publishing-repos.init.gradle.kts
-//
-// Injected via `-I gradle/init.d/publishing-repos.init.gradle.kts` during CI publish.
-// Adds the SLNE releases/snapshots repository to every project that has the maven-publish plugin.
-// Credentials are read from environment variables set by GitHub Actions secrets.
+val initScriptFile = gradle.startParameter.allInitScripts
+    .first { it.name == "publishing-repos.init.gradle.kts" }
+
+val repositoryRoot = initScriptFile.parentFile.parentFile.parentFile
+val rootPropertiesFile = repositoryRoot.resolve("gradle.properties")
 
 val rootProperties = Properties().apply {
-    val file = File(gradle.startParameter.currentDir, "gradle.properties")
-    if (file.isFile) {
-        file.inputStream().use(::load)
+    if (rootPropertiesFile.isFile) {
+        rootPropertiesFile.inputStream().use(::load)
     }
 }
 
-val artifactGroup = rootProperties.getProperty("group") ?: "dev.slne.forks.configurate"
-val artifactVersion = rootProperties.getProperty("version") ?: "1.0.0-SNAPSHOT"
+val artifactGroup = rootProperties.getProperty("publishGroup")
+    ?: error("Missing 'publishGroup' in ${rootPropertiesFile.absolutePath}")
+
+val artifactVersion = rootProperties.getProperty("version")
+    ?: error("Missing 'version' in ${rootPropertiesFile.absolutePath}")
+
 val isSnapshot = artifactVersion.endsWith("-SNAPSHOT")
 
-val releasesUrl  = System.getenv("SLNE_RELEASES_REPO_URL")   ?: "https://reposilite.slne.dev/releases"
-val snapshotsUrl = System.getenv("SLNE_SNAPSHOTS_REPO_URL")  ?: "https://reposilite.slne.dev/releases"
+val releasesUrl = System.getenv("SLNE_RELEASES_REPO_URL") ?: "https://reposilite.slne.dev/releases"
+val snapshotsUrl = System.getenv("SLNE_SNAPSHOTS_REPO_URL") ?: "https://reposilite.slne.dev/releases"
 val repoUsername = System.getenv("SLNE_RELEASES_REPO_USERNAME") ?: ""
 val repoPassword = System.getenv("SLNE_RELEASES_REPO_PASSWORD") ?: ""
 
 allprojects {
-    group = artifactGroup
-    version = artifactVersion
-
     tasks.configureEach {
         if (name == "requireClean") {
             enabled = false
         }
     }
 
+    // Only affect Configurate's main build publications.
+    // Do NOT set project.group, because format/yaml uses project.group for SnakeYAML relocation.
+    if (rootProject.name != "configurate-parent") {
+        return@allprojects
+    }
+
     plugins.withId("maven-publish") {
         extensions.configure<PublishingExtension> {
+            publications.withType(MavenPublication::class.java).configureEach {
+                groupId = artifactGroup
+                version = artifactVersion
+            }
+
             repositories {
                 maven {
-                    name = "slne-releases"
-                    url = uri(
-                        if (isSnapshot) snapshotsUrl
-                        else releasesUrl
-                    )
+                    name = "SlneReleases"
+                    url = uri(if (isSnapshot) snapshotsUrl else releasesUrl)
                     credentials {
                         username = repoUsername
                         password = repoPassword
