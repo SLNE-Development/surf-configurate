@@ -49,14 +49,3 @@ index 1906b008d5dd4e7b7869f12421e78b9daae9b87e..0fe0bacdb43d8c3b11c9492398f6b3c8
  tasks.named('aggregateJavadoc').configure {
      def gradleJdk = JavaVersion.current()
      // at least java 11, but not 12 (java 12 is broken for some reason :( )
-diff --git a/gradle.properties b/gradle.properties
-index 17f027daed28ffd9edc7c4fc3eea5a3449fceb26..4aeef86ca76c346a251be30a15d7e5f74e594b71 100644
---- a/gradle.properties
-+++ b/gradle.properties
-@@ -1,5 +1,5 @@
- # Metadata
--group=org.spongepowered
-+group=dev.slne.forks.configurate
- version=4.2.0
- 
- javadocPublishRoot=https://jd.spongepowered.org/configurate/
